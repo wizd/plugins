@@ -15,30 +15,37 @@ Magpie / OpenCode 供应商插件 —— 把 **DSH Providers Hub 里的渠道**�
 > **历史（不是现状）**：v0.5.0 曾只保留 5 条渠道，与社区 registry 已有插件重叠的五条
 > （OfficeAce、AutoClaw 国内/国际、Loomy、MiniMax 国际版）**当时从包里删除**（PR #502 审核结论）。
 > **v0.7.0 起 AutoClaw 国内/国际按 #614 新标准回归**，Loomy 也回来了；OfficeAce 与 MiniMax
-> 国际版没有回来。当前随包 14 条，见「形态」与「当前渠道」。
+> 国际版没有回来。当前随包 15 条（含 Marvis、千问办公国际版）；`baizhi` 源码保留为本机按需，
+> 见「形态」与「当前渠道」。
 
 **不依赖 DSH**，不依赖 DSH 桌面版是否运行：登录、续期（渠道支持时）、模型目录、请求转发
 全部在插件内完成。
 
-## 形态：一个插件，十四条随包供应商（+ 本机按需渠道）
+## 形态：一个插件，十五条随包供应商（+ 本机按需渠道）
 
-**装一次，Magpie 里出现十四条供应商**，一个渠道一条：
+**装一次，Magpie 里出现十五条供应商**，一个渠道一条：
 
 ```
 hub-astudio   hub-accio   hub-lobsterai   hub-magicrew   hub-magicrew-intl
-hub-marvis    hub-autoclaw   hub-autoclaw-cn   hub-loomy   hub-monkeycode
-hub-monkeycode-intl   hub-qiniu   hub-today   hub-today-intl
+hub-autoclaw   hub-autoclaw-cn   hub-loomy   hub-monkeycode
+hub-monkeycode-intl   hub-qiniu   hub-marvis   hub-today   hub-today-intl
+hub-qwenwork-intl
 ```
 
-另有**本机按需渠道**：`hub-baizhi`（百智云）。源码在仓库里、本机装了才加载，**不随 npm 包
-发布、也不登记进社区 registry**（#652 评审定：发布包只含 registry 所列渠道）。
+千问办公（国际版）自本条起**接回 5 处注册点并随包发售**：`hub-qwenwork-intl` 会出现在
+`PROVIDER_IDS` 里，`files` 同时带上主模块与其 COSY 签名模块 `src/qwenwork-intl-cosy.mjs`。
+
+Marvis 随包，但只有 QQ/微信两条登录：在隔离 Chromium profile 里走 OAuth，
+不读取其它进程内存，也没有「导入本机登录态」入口；无签到端点。
+新域名与 QQ/微信 OAuth app id 仍在等 maintainer 确认，因此它的 registry 登记单独走一条 PR，
+渠道本身已随包发售。
+
+另有一条**本机按需渠道**：`hub-baizhi`（百智云）。源码在仓库里、本机文件存在时才加载，
+**不随 npm 包发布、也不登记进社区 registry**（按 #652 评审口径留在包外）。
 
 ```
 本机按需：hub-baizhi
 ```
-
-`src/qwenwork-intl.mjs` / `src/qwenwork-intl-cosy.mjs` 的源码同样在仓库里，但**注册点尚未接回**
-（`aggregate.mjs` 的 `PROVIDER_IDS` 里没有它），所以当前不会出现在 Magpie 里。
 
 - 一个 git 仓库 / 一个 npm 包 / 一条安装命令 —— provider id 不是包，插件包可以注册任意多个
   （社区 `opencode-trae-auth` 一个包两个供应商、`opencode-qoder-auth` 一个包四个，同理）；
@@ -80,7 +87,7 @@ PR #502 的一轮审核（magpie-community/plugins）指出两件事，都成立
 
 ## 当前渠道
 
-**随包 14 条**（下表前 14 行）+ 1 条本机按需（`baizhi`，末行，不随包）。
+**随包 15 条**（下表前 15 行）+ 1 条本机按需（`baizhi`，末行，不随包）。
 
 | 渠道 id | 供应商 id | 归属 | 登录方式 | 模型 | 续期 |
 |---|---|---|---|---|---|
@@ -89,16 +96,17 @@ PR #502 的一轮审核（magpie-community/plugins）指出两件事，都成立
 | `lobsterai` | `hub-lobsterai` | 有道 LobsterAI（龙虾） | 官方门户 OAuth + 本机 loopback 回调 | `/api/models/available` | ✅ 标准 refresh_token 轮换 |
 | 超级麦吉（国内） | `hub-magicrew` | 超级麦吉（letsmagic.cn） | 载体页：CDP 浏览器登录 / 手机号密码 / 粘贴 JWT | `/api/v1/flows/models` | ✅ refresh_token（⚠️ PUT 一次轮换一次）+ `mgw_` api_key 2h 自续 |
 | MagiCrew（国际） | `hub-magicrew-intl` | MagiCrew 国际版（magicrew.ai） | 同上（国际站同协议） | 同上 | ✅ 同左 |
-| `marvis` | `hub-marvis` | 腾讯 Marvis | QQ / 微信 OAuth（隔离浏览器窗口）/ 导入本机登录态 | 内置槽位（**无**远端目录端点） | ✅ `marvis_refresh_token`（⚠️ 轮换，落槽才算活） |
 | `autoclaw` | `hub-autoclaw` | AutoClaw（智谱澳龙，国际版） | 读取桌面端登录态 / 粘贴 accessToken+refreshToken | `/agent-assetmgr` + 内置快照 | ✅ refresh_token（⚠️ 一次性轮换，续期落槽） |
 | `autoclaw-cn` | `hub-autoclaw-cn` | AutoClaw（智谱澳龙，国内版） | 同上（国内站同协议） | 同上 | ✅ 同左 |
 | `loomy` | `hub-loomy` | Loomy（讯飞） | **微信扫码**（独有）/ 短信验证码 | `/api/v1/models` + 内置快照 | ❌ 无 token 续期（会话 14 天） |
 | `monkeycode` | `hub-monkeycode` | MonkeyCode 国内站 | 浏览器登录（CDP 读 HttpOnly cookie）/ 粘贴 Key + 签名密钥 | 内置常量（`GET /v1/models` 实测 405） | ❌ 无 refresh（网关 Key 长期静态） |
 | `monkeycode-intl` | `hub-monkeycode-intl` | MonkeyCode 国际站 | 同上（国际站同构，上游未真机验证） | 同上 | ❌ 同左 |
 | `qiniu` | `hub-qiniu` | 七牛云 MaaS（Modelink） | 粘贴 API Key（`sk-`）+ 可选 AK/SK（读用量） | `{base}/models`（可匿名读） | ❌ 静态 Key 无续期 |
+| `marvis` | `hub-marvis` | 腾讯 Marvis | QQ / 微信 OAuth（隔离浏览器窗口；不读进程内存、不导入本机态） | 内置槽位（**无**远端目录端点） | ✅ `marvis_refresh_token`（⚠️ 轮换，落槽才算活） |
 | `today` | `hub-today` | Today 国内站（todayai.cn） | 粘贴会话 Cookie | `/v1/pricing/status`（+ `PUT /v1/pricing/model-option`） | ❌ 无 refresh 端点（Cookie 换短命 JWT，到期重贴） |
 | `today-intl` | `hub-today-intl` | Today 国际站（today.ai） | 同上（账号与 Cookie 完全独立） | 同上 | ❌ 同左 |
-| `baizhi` | `hub-baizhi` | 百智云（BaiZhiCloud） | 粘贴 API Key（sk-…）| `/api/anthropic/v1/models`（Anthropic 协议） | ❌ 静态 Key 无续期（长期有效） |
+| `qwenwork-intl` | `hub-qwenwork-intl` | 千问办公（国际版，qwenwork.ai） | 包装器设备流（浏览器内完成登录，插件轮询取票；**对话已真机跑通，整条登录/续期尚未真机验证**） | `/algo/api/v2/model/list`（COSY 签名） | ✅ `deviceToken/refresh`（包装器 client，轮换落槽；⚠️ 续期仅过 mock） |
+| `baizhi` | `hub-baizhi` | 百智云（BaiZhiCloud，本机按需） | 粘贴 API Key（sk-…）| `/api/anthropic/v1/models`（Anthropic 协议） | ❌ 静态 Key 无续期（长期有效） |
 
 ### baizhi（百智云，**本机按需、不随包**）
 
@@ -146,6 +154,9 @@ PR #502 的一轮审核（magpie-community/plugins）指出两件事，都成立
   装了客户端与否都无所谓——绿标包**没有**这条路（只有短信验证码 + 粘贴 session）；
 - 短信验证码：绿标包也有；本插件登录页只有微信扫码与短信两条路，**没有粘贴
   session 入口**（要粘贴请用绿标包）；
+- **多账号目录取并集**（0.13.14 起）：原来只拉第一个账号的目录，第二个账号独有的模型
+  在模型选择器里永远选不到；现在逐账号拉取后按 id 合并（单账号失败不拖垮整体）。
+  目录 ≠ 可用性——实测两个账号互调对方独有的模型都是 200，所以并集就够，不做选号过滤；
 - 会话 14 天、无 refresh 端点（诚实标记，过期重新登录）；双积分钱包
   （永久 + 每日 5000）分开计算，每日池带北京午夜重置点；签到
   alreadyProcessed 如实报 claimed（不是 done）。
@@ -181,9 +192,12 @@ PR #502 的一轮审核（magpie-community/plugins）指出两件事，都成立
 `startAstudioLoginFlow` 同机制）：页面里完成极验 + 短信/密码/微信，拿到会话后去
 `bot/models/configs` 换推理凭据。
 
-⚠️ 两个实测坑：
+⚠️ 三个实测坑：
 - `/model-gateway/v1/models` 恒 **404**；目录在 `/api/v1/model-manager/models`（两个基址不共用前缀）
 - 推理端只认**裸 slug**；发 `builtin/<base64>` 会 502（`builtin/` 是 acode 内核内部别名）
+- **推理模型走 `/model-gateway/v1/responses`**（0.13.14 起）：`/chat/completions` 对推理模型
+  恒 404，别当「前缀下线」；非推理模型仍走 `/chat/completions`。目录里 `zhipu/*`
+  是上游假模型（账本里大量失败），已过滤；`studioVersion` 随上游抬到 `3.7.1`。
 
 ### accio
 
@@ -191,7 +205,8 @@ Accio Work（阿里）—— **协议与其它渠道都不同：Gemini 风格信
 （`contents`/`parts`，键 snake_case），不是 OpenAI 也不是 Anthropic。登录是
 PKCE + **本地 loopback 回调**（Accio 对 `return_url` 无白名单校验，故回调端口
 由插件自起自管），目录按**计费倍率升序**（跨度 0.013~2.8 倍，是选型最重要的信号，
-已拼进展示名）。
+已拼进展示名）。请求头带 `x-package-region`（`cn` → `CN`、`global` → `GLOBAL`，
+无 region 不发）；`x-team-id` 只影响团队链路、不影响额度。
 
 ⚠️ 四个实测坑（都来自 DSH 的真机记录）：
 - **token 必须放 body 的 `token` 字段** —— 放 `Authorization` 头恒流内 402
@@ -248,9 +263,10 @@ Google 对这个自动化标记直接拒掉（`--disable-blink-features=Automati
 402，否则 magpie 不会换账号重试）。另 `tool` schema 的 `additionalProperties: {}` /
 `items: {}` 会被网关拒（分别改成 `true` / 删除）。
 
-### marvis
+### marvis（腾讯 Marvis）
 
-腾讯 Marvis（`yybadaccess.3g.qq.com`，全仓唯一上游域名）。推理走 OpenAI 兼容的
+随包发售。新域名 `yybadaccess.3g.qq.com` 与 QQ/微信 OAuth app id 仍在等 maintainer 确认，
+所以社区 registry 的登记单独走一条 PR（渠道本身已随 0.13.12 起进包）。推理走 OpenAI 兼容的
 `/v1/chat/completions`，业务（钱包 / 额度）走 `/v3/*`。四件事必须同时成立：
 
 - **两套鉴权不能混**。模型网关只认 `Ual-Access-*` 一组头、**不要**签名；`/v3/*` 要
@@ -261,18 +277,50 @@ Google 对这个自动化标记直接拒掉（`--disable-blink-features=Automati
 - **模型表是静态的**：Marvis 没有列模型的接口，注册表在客户端加密配置里。`model` 字段填的
   是**槽位名**，服务端再路由到真实模型，响应体的 `model` 回的是真实模型名 —— 所以对外 id
   是槽位、不是你看到的模型名。
-- **登录只有三条路**：QQ OAuth / 微信 OAuth（都开隔离浏览器窗口，不用你的日常浏览器）/
-  导入本机已有登录态。**没有粘贴 token 的入口**。续期走
+- **登录只有 QQ / 微信两条路**：都开隔离浏览器窗口，不用你的日常浏览器；
+  **没有粘贴 token 的入口，也不读取或导入其它进程的登录态**。续期走
   `/marvis_client_login/marvis_refresh_token`（轮换，落槽才算活）。
+- **请求头里的 `Marvis-Scene` 固定为 `preload_summary`**：正常计费口径，不吃环境变量、
+  没有「免额度」旁路。
+- **`{"code":3000101,"msg":"invalid parameter"}` 是上游瞬时抖动**（0.13.14 起）：同一报文
+  重放 11 个账号 11/11 全 200，所以按「可重试」返回 `503 upstream_transient_invalid_parameter`
+  让宿主换号重发，不标成额度用尽；`4130001`（无效模型 id）仍一口咬死 `400`。
+- **会改写 `system` / `developer` 里的身份句**：Marvis 网关把英文身份句（点名 Claude、
+  Codex、OpenAI 等）判成 `4100406` 非法请求，所以发出去之前只把**那一句身份本体**
+  换成中性的「你是运行在开发者终端里的编程助手」，句后原有的约束原样保留；
+  `user` 消息和你自己写的内容一个字都不动。
 
 ### qiniu（七牛云 MaaS）
 
 移植自 [lakegan/opencode-qiniu-auth](https://github.com/lakegan/opencode-qiniu-auth)（MIT，
 授权原文见 `LICENSES/opencode-qiniu-auth-MIT.txt`）。
 
-- **两种凭据分工**：控制台 API Key（`sk-`，走 Bearer）只用来调模型；查「今日已用」另需
+- **两种凭据分工**：控制台 API Key（`sk-`，走 Bearer）只用来调模型；查用量另需
   AK/SK —— 这对密钥权限极高，只送给用量接口，**绝不复用去调模型**。不填 AK/SK 也能用，只是
   读不到用量。
+- **用量端点已换代**：`api.qiniu.com/ai/inapi/v3/stat/new` 已下线（HTTP 404），现役是
+  `api.qnaigc.com/v3/stat/usage?granularity=day&start=…&end=…`（RFC3339，AK/SK 签名，响应把模型
+  包在 `data[].models[]`、单位 `unit:"kToken"`）。
+- **卡片按积分显示**（企业订阅：积分 = 实际用量 × 价格系数，系数 = 刊例价 / ¥0.004 每千 token
+  ⇒ `积分 = tokens × 单价(¥/token) / ¥0.000004`）。填了 AK/SK 就直接出
+  「今日 N 积分（M token）」+「本月 N 积分（M token）」。
+- **要出百分比必须自己声明月度总额**（七牛**没有**订阅余额接口，总额只能手填）：
+  ```bash
+  magpie plugin options magpie-providers-hub '{"qiniuAccessKey":"…","qiniuSecretKey":"…","qiniuPlanPoints":20000000,"qiniuPlanKey":"default-plan"}'
+  ```
+  两个都填了才认「订阅 key」，卡片出「本月已用 X / 共 2000 万 积分（p%），剩余 Y」。
+  - `qiniuPlanPoints` = 月度总额，**默认 0 = 不声明**。不填就只报已用，不编分母、不画百分比
+    —— 按别人的套餐编一个总额，百分比和「剩余」会全是错的。
+  - `qiniuPlanKey` = 订阅专用 key 的名字（cost 接口按 `data[].api_keys[].name` 给），
+    对不上的 key 只报「本月已用」，不套额度。
+  积分数据来自 `/v3/stat/usage/apikey/cost?type=day|month` 与 `/v1/market/models` 的
+  `pricing_rules_v2`（价目表缓存 6 小时）。cost 接口失败、key 没对上、或价目表查不到计费项时，
+  卡片退回 token 口径（`今日已用 N token`），并可按 `qiniuDailyQuota` / `qiniuActivityTier` 算剩余；
+  `qiniuPlanPoints: 0` 时也是这条口径。
+- **带工具的请求不再恒 400**（0.13.14 起）：`tools[].function.parameters` 发出去之前做
+  schema 规范化（剥根级 `$schema`/`$id`、裸 schema 补 `type:'object'`、`object` 缺
+  `properties` 补 `{}`、`array` 缺 `items`、`pattern` 里 `\0`→`\x00`，递归子 schema）；
+  无 `parameters` 的工具仍是整条省略该字段。
 - 协议是 OpenAI 兼容的 `{base}/chat/completions`，默认接入点 `https://api.qnaigc.com/v1`；
   目录是 `{base}/models`（可匿名读）。
 - ⚠️ **模型 id 带斜杠**（`deepseek/deepseek-v4-pro`），而聚合层的 `resolve()` 只取最后一段
@@ -328,7 +376,9 @@ magpie plugin on  "<目录>"
 ```
 
 ⚠️ 插件选项是**插件级**（所有实例共享同一个 options 对象）：
-`magpie plugin options hub-astudio '{"snapshotRefreshMinutes":10}'`
+`magpie plugin options magpie-providers-hub '{"snapshotRefreshMinutes":10}'`
+（名字是**包名** `magpie-providers-hub`；`hub-astudio` 这类 provider id 不是插件名，
+`magpie plugin options hub-astudio` 会报 `no plugin "hub-astudio"`）
 （`snapshotRefreshMinutes` 控制页面快照的刷新周期，默认 5 分钟，0 = 关闭）
 
 ### 签到制渠道：记得打开 magpie 的自动签到
@@ -370,8 +420,10 @@ today / today-intl）没有签到这回事，不用开。Accio 也没有 `checki
   国际 OAuth 本插件没有实现，需要请用社区插件。
 - **Loomy / 超级麦吉**：登录载体页、凭据续期、三档用量、签到四件事是同一套形态 —— 一个供应商里
   一次配齐，不用为每个站点各装一个包、各学一套交互。
-- **Marvis / Today 双站 / Qiniu / MonkeyCode 双站**：协议都不是 OpenAI 兼容的照抄（静态槽位表、
-  轮询式对话、`sk-` 与 AK/SK 分工、CDP 读 HttpOnly cookie），社区没有可用实现。
+- **Today 双站 / Qiniu / MonkeyCode 双站**：协议都不是 OpenAI 兼容的照抄（轮询式对话、
+  `sk-` 与 AK/SK 分工、CDP 读 HttpOnly cookie），社区没有可用实现。
+- **Marvis**：静态槽位表、`Ual-Access-*` 头与轮换 refresh 均已实现，社区没有可用实现；
+  新域名和 QQ/微信 OAuth app id 还要 maintainer 确认，所以它的 registry 登记单独一条 PR。
 
 ⚠️ hub 的 `aggregate` / `jet-hub-auto` 是**池路由**（hub 内部把请求分派给其它渠道），不是真实
 渠道，独立实现等于重写整个调度层 ⇒ **不在范围内**，那部分仍需依赖 DSH Hub 网关的桥接插件。
@@ -437,28 +489,28 @@ src/aggregate.mjs          供应商工厂：makeHubPlugin(channel)、模块级�
 src/shared.mjs             凭据存取、信封解析、到期分档
 src/login-security.mjs     loopback 登录页的同源校验（token + Origin 双判据）
 
-# 渠道（随包 14 条）
+# 渠道（随包 15 条）
 src/astudio.mjs            讯飞 AStudio（极验 + 短信 / 密码 / 微信，本地载体页）
 src/accio.mjs              Accio Work（阿里，OAuth PKCE + 工具分片合并）
 src/lobsterai.mjs          LobsterAI（有道，信封 + 裸 SSE 对话）
 src/lobsterai-import.mjs   LobsterAI 本机登录态导入（被 lobsterai.mjs 静态导入）
 src/magicrew.mjs           超级麦吉国内+国际（三段式凭据 / 积分到期分档 / 签到与新手任务）
 src/magicrew-browser.mjs   超级麦吉 CDP 浏览器登录（复用本机 Edge/Chrome 登录态）
-src/marvis.mjs             腾讯 Marvis（静态槽位表 / Ual-Access 头 / 轮换 refresh）
 src/autoclaw.mjs           AutoClaw 国内+国际（MD5 签名 / 406 白名单 / 桌面端凭据导入 / 钱包分档）
 src/loomy.mjs              Loomy（微信扫码 / 短信，会话 14 天无续期）
 src/monkeycode.mjs         MonkeyCode 国内+国际（CDP 读 HttpOnly cookie / 静态模型表）
 src/monkeycode-bridge.mjs  MonkeyCode 网关凭据签名
 src/qiniu.mjs              七牛云 MaaS（sk- 调模型，AK/SK 只读用量）
+src/marvis.mjs             腾讯 Marvis（QQ/微信隔离浏览器登录；静态槽位 / Ual-Access / 轮换 refresh）
 src/today-shared.mjs       Today 国内+国际共享实现（Cookie 归一化 / JWT 换取 / 轮询对话 / 同账号锁）
 src/today.mjs              Today 国内版（todayai.cn，粘贴 Cookie）
 src/today-intl.mjs         Today 国际版（today.ai，粘贴 Cookie）
+src/qwenwork-intl.mjs      千问办公（国际版，设备流登录 / COSY 信封解包）
+src/qwenwork-intl-cosy.mjs 千问办公国际站的 COSY 签名（chat/catalog）
 
 # 本机按需（不在 package.json 的 files 里，装了包也没有）
 src/baizhi.mjs             百智云（Anthropic 协议，粘贴 sk-）
 src/anthropic-bridge.mjs   Anthropic 协议适配（baizhi 用）
-src/qwenwork-intl.mjs      QwenWork 国际站（待接回注册点）
-src/qwenwork-intl-cosy.mjs QwenWork 国际站 Cosy 变体
 
 page/                      插件设置页（index.html / app.js / snapshot.js）
 tools/                     registry 条目生成与文档一致性校验、prepack 快照

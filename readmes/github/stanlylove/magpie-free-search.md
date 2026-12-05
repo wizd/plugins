@@ -2,7 +2,7 @@
 
 通过 Magpie 原生 `search` hook 注册 **39 个独立搜索来源**和 **1 个聚合来源**，共 40 个搜索入口。无需为 Agent 配置 MCP，也不会改写 Magpie 已有的搜索设置。
 
-当前版本：`0.9.3`。最近同步的上游基线：[`DDDMUC/dsh-free-search`](https://github.com/DDDMUC/dsh-free-search) `0.9.88`（提交 `bf71ed4`）。完整更新历史见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前版本：`0.9.5`。最近同步的上游基线：[`DDDMUC/dsh-free-search`](https://github.com/DDDMUC/dsh-free-search) `0.9.99`（提交 `384cb88`）。完整更新历史见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 - **20 个免密钥来源**：可参与聚合、自动回退和语言池；AnySearch、Tavily、Firecrawl、You.com、Exa、Parallel、Keenable 也接受可选密钥。
 - **19 个需密钥来源**：只作为独立搜索 API 提供，默认关闭，不进入聚合、回退链或语言池；缺少密钥时不会发起请求。
@@ -48,14 +48,14 @@ magpie plugin add /绝对路径/magpie-free-search
 
 | 分类 | 主要选项 | 说明 |
 | --- | --- | --- |
-| 搜索路由 | `mode`、`fallback`、`zhPool`、`enPool`、`bingMarket`、`keylessFirst` | 选择 Auto / Multi / 单引擎，设置回退顺序与中英文并发池。 |
+| 搜索路由 | `mode`、`fallback`、`zhPool`、`enPool`、`bingMarket`、`keylessFirst` | 选择 Auto / Multi / 单引擎，设置回退顺序与中英文并发池；`keylessFirst` 默认开启，可选密钥来源先走匿名档。 |
 | 结果与缓存 | `maxResults`、`cache`、`cacheMinutes`、`blockedDomains`、`deepseekMinScore` | 结果数 1–20；缓存 0–60 分钟；域名黑名单匹配主域及子域。 |
 | Multi 并发 | `multiMaxEngines`、`multiMinSources`、`multiMaxResults` | 并发上限、目标成功源数和合并结果上限。 |
 | 回退策略 | `fallbackOn` | 按额度、鉴权、反爬、超时、解析失败等类别决定是否继续回退。 |
 | 引擎专属 | `searxngUrl`、`tavilyBaseUrl`、`perplexityBaseUrl`、`perplexityModel`、`deepseekBaseUrl`、`zhipuSearchEngine`、`metasoScope`、`yuanbaoMode`、`yuanbaoSite`、`deepseekSnippetMax`、`deepseekSnippetBudget` | SearXNG 实例、兼容端点、模型和来源专属参数。 |
 | 扩展工具 | `extraTools`、`disabledTools` | 默认关闭；开启后可逐个选择要注册的工具。 |
 
-长来源列表顶部的筛选框按来源 ID 过滤，只改变显示，不改变启用状态或 Magpie 配置；按 `Esc` 或“清除筛选”恢复完整列表。设置页内层滚到顶部或底部后，继续滚动会联动外层 Magpie 设置页。
+长来源列表顶部的筛选框按来源 ID 过滤，只改变显示，不改变启用状态或 Magpie 配置；按 `Esc` 或“清除筛选”恢复完整列表。设置页默认只保留外层滚动条；内容过高时才启用内层滚动，并在到达顶部或底部后联动外层 Magpie 设置页。
 
 保存后，请在插件列表中关闭并重新开启插件，使配置生效。需密钥来源的密钥只填在 Magpie 对应的搜索 API 中，不要填到插件选项或本设置页。
 
